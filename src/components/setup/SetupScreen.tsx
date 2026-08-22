@@ -164,12 +164,6 @@ export default function SetupScreen() {
         
         {/* ─── Hero Intro Section ───────────────────────────────────────────── */}
         <header className="text-center mb-12 animate-fade-in">
-          {/* Badge */}
-          <div className="inline-flex items-center gap-2 rounded-full border border-primary-500/20 bg-primary-500/10 px-3.5 py-1 text-xs font-semibold text-primary-700 shadow-2xs mb-4">
-            <span className="text-sm">✨</span>
-            <span>Google for Developers PromptWars — Adaptive Learning Intelligence</span>
-          </div>
-
           <h1 className="font-display text-4xl font-extrabold tracking-tight text-surface-900 sm:text-6xl">
             Build Your Knowledge with <span className="gradient-text">EduCity</span>
           </h1>
