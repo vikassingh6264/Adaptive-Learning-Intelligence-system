@@ -1,8 +1,8 @@
 /**
- * EduCity — Setup Screen
+ * EduCity — Setup Screen & Landing Intro
  *
- * Landing page where students enter grade level and subject name.
- * Triggers live curriculum generation from the LLM — no hardcoded content.
+ * Landing page with engaging intro highlights and interactive setup.
+ * Students enter grade level and subject to generate a custom curriculum.
  */
 
 import { useState, useCallback, useRef, useEffect } from 'react';
@@ -24,6 +24,30 @@ const POPULAR_SUBJECTS = [
   { name: 'Economics', icon: '📈', category: 'Social Studies' },
   { name: 'Chemistry', icon: '🧪', category: 'Science' },
   { name: 'Ancient Civilizations', icon: '🏛️', category: 'History' },
+];
+
+const INTRO_FEATURES = [
+  {
+    icon: '🏗️',
+    title: 'Visual City Construction',
+    desc: 'Each topic unlocks a unique architectural building that grows and upgrades as your mastery increases.',
+    gradient: 'from-blue-500/10 to-primary-500/10',
+    border: 'border-blue-500/20',
+  },
+  {
+    icon: '🧠',
+    title: 'Adaptive AI Difficulty',
+    desc: 'Explanations, quizzes, and live feedback adapt in real-time to your exact learning curve and grade level.',
+    gradient: 'from-accent-500/10 to-amber-500/10',
+    border: 'border-accent-500/20',
+  },
+  {
+    icon: '🌦️',
+    title: 'Decay & Repair Quests',
+    desc: 'Weak concepts trigger repair quests with dynamic weather that clears from stormy to sunny as you master topics.',
+    gradient: 'from-emerald-500/10 to-teal-500/10',
+    border: 'border-emerald-500/20',
+  },
 ];
 
 export default function SetupScreen() {
@@ -135,27 +159,64 @@ export default function SetupScreen() {
   }, [subject, grade, dispatch, navigate]);
 
   return (
-    <div className="flex min-h-screen items-center justify-center p-4 bg-slate-50 text-surface-900">
-      <div className="w-full max-w-lg">
-        {/* Hero */}
-        <div className="mb-8 text-center">
-          <h1 className="mb-2 font-display text-5xl font-extrabold tracking-tight sm:text-6xl">
-            <span className="gradient-text">EduCity</span>
-          </h1>
-          <p className="text-lg font-medium text-surface-600">
-            Build your knowledge, build your city 🏙️
-          </p>
-        </div>
+    <div className="min-h-screen bg-gradient-to-b from-slate-50 via-slate-100/50 to-slate-100 text-surface-900 px-4 py-12 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-5xl">
+        
+        {/* ─── Hero Intro Section ───────────────────────────────────────────── */}
+        <header className="text-center mb-12 animate-fade-in">
+          {/* Badge */}
+          <div className="inline-flex items-center gap-2 rounded-full border border-primary-500/20 bg-primary-500/10 px-3.5 py-1 text-xs font-semibold text-primary-700 shadow-2xs mb-4">
+            <span className="text-sm">✨</span>
+            <span>Google for Developers PromptWars — Adaptive Learning Intelligence</span>
+          </div>
 
-        {/* Setup Form */}
-        <div className="glass-card p-8 min-h-[420px] flex flex-col justify-center shadow-xl border border-white/60">
+          <h1 className="font-display text-4xl font-extrabold tracking-tight text-surface-900 sm:text-6xl">
+            Build Your Knowledge with <span className="gradient-text">EduCity</span>
+          </h1>
+
+          <p className="mx-auto mt-4 max-w-2xl text-base sm:text-lg text-surface-600 leading-relaxed">
+            Transform abstract curriculum into a vibrant, living virtual city.
+            Master concepts to unlock and construct buildings, receive instant AI feedback, and conquer repair quests.
+          </p>
+
+          {/* 3 Pillars / Feature Highlights */}
+          <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-3 text-left">
+            {INTRO_FEATURES.map((feat) => (
+              <div
+                key={feat.title}
+                className={`glass-card p-5 rounded-2xl border ${feat.border} bg-gradient-to-br ${feat.gradient} shadow-sm transition-all hover:shadow-md hover:-translate-y-0.5`}
+              >
+                <div className="text-2xl mb-2.5" aria-hidden="true">
+                  {feat.icon}
+                </div>
+                <h2 className="font-display text-sm font-bold text-surface-900 mb-1">
+                  {feat.title}
+                </h2>
+                <p className="text-xs text-surface-600 leading-relaxed">
+                  {feat.desc}
+                </p>
+              </div>
+            ))}
+          </div>
+        </header>
+
+        {/* ─── Interactive Setup Form Card ──────────────────────────────────── */}
+        <section
+          aria-labelledby="setup-heading"
+          className="mx-auto max-w-xl glass-card p-8 rounded-2xl shadow-xl border border-white/70 bg-white/80 backdrop-blur-xl animate-slide-up"
+        >
           {isLoading ? (
-            <CityLoader message="Architecting your curriculum..." />
+            <CityLoader message="Architecting your personalized curriculum..." />
           ) : (
             <>
-              <h2 className="mb-6 text-center font-display text-2xl font-bold text-surface-900">
-                Start Your Learning Journey
-              </h2>
+              <div className="text-center mb-6">
+                <h2 id="setup-heading" className="font-display text-2xl font-bold text-surface-900">
+                  Ready to Build Your City? 🏙️
+                </h2>
+                <p className="text-xs text-surface-500 mt-1">
+                  Choose your grade and enter any subject — AI generates your custom curriculum in seconds.
+                </p>
+              </div>
 
               <div className="space-y-5">
                 {/* Grade Selection */}
@@ -170,7 +231,7 @@ export default function SetupScreen() {
                     id="grade-select"
                     value={grade}
                     onChange={(e) => setGrade(Number(e.target.value))}
-                    className="select"
+                    className="select bg-white border border-surface-200"
                     disabled={isLoading}
                     aria-describedby="grade-help"
                   >
@@ -180,8 +241,8 @@ export default function SetupScreen() {
                       </option>
                     ))}
                   </select>
-                  <p id="grade-help" className="mt-1.5 text-xs text-surface-500">
-                    Adapts complexity of explanations and questions.
+                  <p id="grade-help" className="mt-1 text-xs text-surface-500">
+                    Adapts complexity of lessons, quizzes, and vocabulary.
                   </p>
                 </div>
 
@@ -210,13 +271,12 @@ export default function SetupScreen() {
                           setIsOpen(false);
                         }
                       }}
-                      placeholder="e.g. Physics, World History, Biology..."
-                      className="input pr-10"
+                      placeholder="e.g. Physics, Space Exploration, World History..."
+                      className="input pr-10 bg-white border border-surface-200"
                       disabled={isLoading}
                       maxLength={100}
                       aria-describedby="subject-help"
                       autoComplete="off"
-                      autoFocus
                     />
                     <button
                       type="button"
@@ -232,7 +292,7 @@ export default function SetupScreen() {
 
                   {/* Dropdown Menu */}
                   {isOpen && (
-                    <div className="absolute left-0 right-0 z-50 mt-1.5 max-h-60 overflow-y-auto rounded-xl border border-surface-200 bg-white/95 p-1.5 shadow-2xl backdrop-blur-xl animate-fade-in custom-scrollbar">
+                    <div className="absolute left-0 right-0 z-50 mt-1.5 max-h-60 overflow-y-auto rounded-xl border border-surface-200 bg-white p-1.5 shadow-2xl backdrop-blur-xl animate-fade-in custom-scrollbar">
                       {filteredSubjects.length > 0 ? (
                         filteredSubjects.map((item) => (
                           <button
@@ -287,17 +347,17 @@ export default function SetupScreen() {
                   </div>
 
                   <p id="subject-help" className="mt-2 text-xs text-surface-500">
-                    Type any custom subject — AI will generate a tailored curriculum on the fly.
+                    Type any custom topic — AI dynamically generates topics, concepts, and quiz checks.
                   </p>
                 </div>
 
                 {/* Error Banner */}
                 {error && (
                   <div
-                    className="rounded-lg border border-red-500/30 bg-red-500/10 p-3 text-sm text-red-700"
+                    className="rounded-lg border border-red-500/30 bg-red-500/10 p-3.5 text-sm text-red-700"
                     role="alert"
                   >
-                    <p className="font-semibold">Something went wrong</p>
+                    <p className="font-semibold">Unable to generate curriculum</p>
                     <p className="mt-1 text-xs text-red-600">{error}</p>
                     <button
                       onClick={handleStart}
@@ -312,20 +372,21 @@ export default function SetupScreen() {
                 <button
                   onClick={handleStart}
                   disabled={isLoading || !subject.trim()}
-                  className="btn-primary w-full text-base py-3 shadow-md"
+                  className="btn-primary w-full text-base py-3 shadow-md transition-all hover:shadow-lg"
                 >
                   <span aria-hidden="true">🏗️</span>
-                  Build My City
+                  <span>Build My Knowledge City</span>
                 </button>
               </div>
             </>
           )}
-        </div>
+        </section>
 
-        {/* Footer note */}
-        <p className="mt-6 text-center text-xs text-surface-500">
-          Powered by AI — your custom city is generated in real-time
-        </p>
+        {/* Footer info */}
+        <footer className="mt-10 text-center text-xs text-surface-500">
+          <p>EduCity • Adaptive Learning Intelligence System • Real-Time AI Generation</p>
+        </footer>
+
       </div>
     </div>
   );
