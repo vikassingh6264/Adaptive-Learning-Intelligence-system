@@ -121,7 +121,8 @@ export default function ExplanationPanel({
   }, [displayedText]);
 
   const handleRetry = useCallback(() => {
-    setText('');
+    setFullText('');
+    setDisplayedText('');
     setError(null);
     setIsStreaming(true);
     // Re-trigger the effect by remounting — simplest approach

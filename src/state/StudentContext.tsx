@@ -72,6 +72,7 @@ const initialState: StudentState = {
     inProgressCount: 0,
     decayedCount: 0,
     lockedCount: 0,
+    weather: 'normal',
   },
   currentConceptId: null,
   currentDifficulty: 'medium',

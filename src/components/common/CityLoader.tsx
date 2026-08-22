@@ -3,7 +3,7 @@
  * 
  * A thematic loading component that shows a city being constructed.
  */
-import React from 'react';
+
 
 interface CityLoaderProps {
   message?: string;
