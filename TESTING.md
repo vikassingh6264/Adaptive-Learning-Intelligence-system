@@ -1,46 +1,36 @@
 # Testing EduCity
 
-This project uses **Vitest** for unit and integration testing.
+EduCity employs **Vitest** for unit and integration testing across both the client-side domain engine and the server-side security proxy.
 
-## Test Suites
+---
 
-The test suite is divided into logical boundaries to ensure core business logic is tested independently of UI components.
+## Test Suites (30 Automated Tests)
 
-1. **Engine Tests (`src/engine/__tests__/`)**
-   - Pure functions, no side effects, no API calls.
-   - `masteryScoring.test.ts`: Tests the weighted mastery formula and time-based decay.
-   - `difficultyAdapter.test.ts`: Tests the adaptive difficulty logic (rules for upgrading/downgrading difficulty and explanation style).
-   - `cityState.test.ts`: Tests the reducer that transitions building states based on mastery score updates, handles decay, and unlocks prerequisites.
+### 1. Client Engine Tests (`src/engine/__tests__/`) — 20 Tests
+- **`masteryScoring.test.ts` (9 tests)**: Validates weighted mastery score calculations, score floors, time-based cognitive decay, and positive-only progression.
+- **`difficultyAdapter.test.ts` (7 tests)**: Tests adaptive difficulty promotions/demotions, streak evaluation, and dynamic explanation styles.
+- **`cityState.test.ts` (4 tests)**: Tests the pure reducer for building state transitions, prerequisite unlocking, decay statuses, and aggregate mastery metrics.
 
-2. **Integration Tests (`src/engine/__tests__/integration.test.ts`)**
-   - Tests the complete learning loop end-to-end, mocking API calls, to ensure the state flows correctly from setup -> learning -> assessment -> feedback -> city update.
+### 2. Server Security & Cache Tests (`server/src/`) — 10 Tests
+- **`middleware/__tests__/inputSanitizer.test.ts` (5 tests)**: Validates XSS tag stripping, prompt injection neutralization (`[INST]`, system delimiters, override commands), control character removal, and recursive object sanitization.
+- **`services/__tests__/responseCache.test.ts` (5 tests)**: Tests monotonic LRU eviction, TTL expiration, cache hit/miss accounting, and normalized key resolution.
 
-3. **Server Tests (`server/src/__tests__/`)**
-   - `promptBuilder.test.ts`: Tests prompt templates enforce structural rules and JSON formatting.
-   - `inputSanitizer.test.ts`: Validates injection protection logic.
+---
 
 ## Running Tests
 
-To run the full suite:
-
+Run client tests:
 ```bash
-npm run test
+npm test
 ```
 
-To run only the engine tests:
-
+Run server security tests:
 ```bash
-npm run test -- src/engine
+cd server
+npm test
 ```
 
-To run with coverage:
-
+Run test coverage analysis:
 ```bash
-npm run test -- --coverage
+npm run test:coverage
 ```
-
-## Interpreting Results
-
-- A failure in `src/engine/` means the core adaptive logic or gamification rules are broken.
-- A failure in `server/src/` means prompt construction or input validation is failing.
-- A failure in `integration.test.ts` means the UI flow orchestrator (or state transitions) is failing to connect the pieces.

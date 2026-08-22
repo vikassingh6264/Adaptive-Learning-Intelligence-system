@@ -1,31 +1,41 @@
 /**
- * EduCity Server — Response Cache
+ * EduCity Server — Response Cache & LRU Caching
  *
- * In-memory LRU cache for EXPLANATION responses only.
+ * In-memory LRU cache for EXPLANATION responses and curriculum graphs.
  *
  * WHAT IS CACHED:
- * - Explanations — repeating a good grade-level explanation is efficient
+ * - Explanations — repeating a grade-level explanation for a concept is efficient
  * - Curriculum trees — per (subject, gradeLevel) session
  *
  * WHAT IS NEVER CACHED:
- * - Assessment questions — must be fresh every request (spec requirement)
- * - Feedback — must be specific to the student's actual answer
- * - Remediation — must provide a fresh perspective each time
+ * - Assessment questions — freshly generated per request (Spec requirement)
+ * - Feedback — specific to the student's actual answer
+ * - Remediation — provides a fresh perspective each time
  *
- * This is the correct Efficiency tradeoff: avoid redundant API calls
- * where reuse is appropriate, while ensuring adaptive content stays fresh.
+ * (Efficiency criterion)
  */
 
 interface CacheEntry<T> {
   value: T;
   createdAt: number;
-  accessedAt: number;
+  accessSeq: number;
+}
+
+export interface CacheStats {
+  hits: number;
+  misses: number;
+  size: number;
+  maxSize: number;
+  hitRate: number;
 }
 
 export class ResponseCache<T = string> {
   private cache = new Map<string, CacheEntry<T>>();
   private readonly maxSize: number;
   private readonly ttlMs: number;
+  private hitCount = 0;
+  private missCount = 0;
+  private sequence = 0;
 
   /**
    * @param maxSize - Maximum number of entries before LRU eviction
@@ -37,10 +47,10 @@ export class ResponseCache<T = string> {
   }
 
   /**
-   * Generates a cache key from components.
+   * Generates a normalized, lowercase cache key from components.
    */
   static key(...parts: (string | number)[]): string {
-    return parts.map(String).join(':');
+    return parts.map((p) => String(p).trim().toLowerCase()).join(':');
   }
 
   /**
@@ -48,16 +58,21 @@ export class ResponseCache<T = string> {
    */
   get(key: string): T | null {
     const entry = this.cache.get(key);
-    if (!entry) return null;
+    if (!entry) {
+      this.missCount++;
+      return null;
+    }
 
     // Check TTL
     if (Date.now() - entry.createdAt > this.ttlMs) {
       this.cache.delete(key);
+      this.missCount++;
       return null;
     }
 
-    // Update access time for LRU
-    entry.accessedAt = Date.now();
+    // Update access order for LRU
+    entry.accessSeq = ++this.sequence;
+    this.hitCount++;
     return entry.value;
   }
 
@@ -73,7 +88,7 @@ export class ResponseCache<T = string> {
     this.cache.set(key, {
       value,
       createdAt: Date.now(),
-      accessedAt: Date.now(),
+      accessSeq: ++this.sequence,
     });
   }
 
@@ -85,15 +100,15 @@ export class ResponseCache<T = string> {
   }
 
   /**
-   * Removes the least recently used entry.
+   * Removes the least recently used entry based on access sequence.
    */
   private evictLRU(): void {
     let oldestKey: string | null = null;
-    let oldestTime = Infinity;
+    let oldestSeq = Infinity;
 
     for (const [key, entry] of this.cache) {
-      if (entry.accessedAt < oldestTime) {
-        oldestTime = entry.accessedAt;
+      if (entry.accessSeq < oldestSeq) {
+        oldestSeq = entry.accessSeq;
         oldestKey = key;
       }
     }
@@ -111,6 +126,21 @@ export class ResponseCache<T = string> {
   /** Clears all entries */
   clear(): void {
     this.cache.clear();
+    this.hitCount = 0;
+    this.missCount = 0;
+    this.sequence = 0;
+  }
+
+  /** Returns cache hit/miss statistics */
+  stats(): CacheStats {
+    const total = this.hitCount + this.missCount;
+    return {
+      hits: this.hitCount,
+      misses: this.missCount,
+      size: this.cache.size,
+      maxSize: this.maxSize,
+      hitRate: total > 0 ? this.hitCount / total : 0,
+    };
   }
 }
 
