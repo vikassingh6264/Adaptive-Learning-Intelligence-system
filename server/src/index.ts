@@ -13,7 +13,12 @@
 import 'dotenv/config';
 import express from 'express';
 import cors from 'cors';
+import path from 'path';
+import { fileURLToPath } from 'url';
 import llmRoutes from './routes/llm.js';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
 
 const app = express();
 const PORT = process.env.PORT || 3001;
@@ -30,7 +35,7 @@ app.use(
 
 app.use(express.json({ limit: '10kb' }));
 
-// ─── Routes ─────────────────────────────────────────────────────────────────────
+// ─── API Routes ──────────────────────────────────────────────────────────────────
 
 app.use('/api/llm', llmRoutes);
 
@@ -39,7 +44,24 @@ app.get('/api/health', (_req, res) => {
   res.json({
     status: 'ok',
     timestamp: new Date().toISOString(),
-    model: process.env.GROQ_MODEL || 'openai/gpt-oss-120b',
+    model: process.env.GROQ_MODEL || 'openai/gpt-oss-20b',
+  });
+});
+
+// ─── Static Frontend Serving (Production / Cloud Run) ───────────────────────────
+
+const distPath = path.resolve(__dirname, '../../dist');
+app.use(express.static(distPath));
+
+// Fallback to index.html for client-side routing
+app.get('*', (req, res, next) => {
+  if (req.path.startsWith('/api')) {
+    return next();
+  }
+  res.sendFile(path.join(distPath, 'index.html'), (err) => {
+    if (err) {
+      next();
+    }
   });
 });
 
@@ -61,7 +83,7 @@ app.use(
 
 app.listen(PORT, () => {
   console.log(`\n🏙️  EduCity Server running at http://localhost:${PORT}`);
-  console.log(`   Model: ${process.env.GROQ_MODEL || 'openai/gpt-oss-120b'}`);
+  console.log(`   Model: ${process.env.GROQ_MODEL || 'openai/gpt-oss-20b'}`);
   console.log(`   API Key: ${process.env.GROQ_API_KEY ? '✓ configured' : '✗ MISSING'}\n`);
 });
 
